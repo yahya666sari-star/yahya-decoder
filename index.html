@@ -1,43 +1,74 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Yahya Universal Decoder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAHYA SECRET MESSENGER 🔐</title>
     <style>
-        body { background: black; color: #0f0; text-align: center; font-family: monospace; padding-top: 30px; }
-        .box { border: 2px solid #0f0; display: inline-block; padding: 20px; border-radius: 15px; box-shadow: 0 0 20px #0f0; width: 80%; }
-        textarea { background: #111; border: 1px solid #0f0; color: #0f0; padding: 10px; width: 90%; height: 80px; margin-bottom: 10px; }
-        button { background: #0f0; color: black; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; margin: 5px; }
-        .result-box { margin-top: 20px; padding: 15px; background: #222; border-radius: 5px; word-wrap: break-word; color: yellow; }
+        body { background-color: #0d1117; color: #00ff41; font-family: 'Courier New', monospace; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { border: 2px solid #00ff41; padding: 20px; border-radius: 15px; box-shadow: 0 0 15px #00ff41; max-width: 400px; width: 100%; }
+        textarea, input { width: 90%; padding: 10px; margin: 10px 0; background: #161b22; border: 1px solid #00ff41; color: #00ff41; border-radius: 5px; }
+        button { width: 100%; padding: 12px; margin: 5px 0; cursor: pointer; font-weight: bold; border-radius: 5px; border: none; transition: 0.3s; }
+        .encrypt-btn { background-color: #00ff41; color: black; }
+        .whatsapp-btn { background-color: #25d366; color: white; }
+        .decrypt-btn { background-color: #58a6ff; color: white; }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h1>YAHYA MULTI-LANGUAGE 🛰️</h1>
-        <p>اكتب أي شيء للتشفير أو فك التشفير:</p>
-        <textarea id="userInput" placeholder="اكتب هنا..."></textarea>
-        <br>
-        <button onclick="handleEncode()">تشفير (Encrypt)</button>
-        <button onclick="handleDecode()">فك تشفير (Decode)</button>
-        <div class="result-box" id="resultArea">النتيجة ستظهر هنا...</div>
+
+    <h2>🕵️ محطة يحيى للمراسلة</h2>
+    <div class="container">
+        <label>1. اكتب رسالتك هنا:</label>
+        <textarea id="message" rows="3" placeholder="اكتب السر هنا..."></textarea>
+        
+        <label>2. مفتاح التشفير (كلمة السر):</label>
+        <input type="text" id="key" placeholder="مثلاً: yahya123">
+
+        <button class="encrypt-btn" onclick="process(true)">🔐 تشفير الرسالة</button>
+        
+        <label>النتيجة:</label>
+        <textarea id="result" rows="3" readonly></textarea>
+
+        <button class="whatsapp-btn" onclick="sendWhatsApp()">📱 إرسال عبر واتساب</button>
+        <hr style="border: 0.5px solid #30363d;">
+        <button class="decrypt-btn" onclick="process(false)">🔓 فك تشفير رسالة واردة</button>
     </div>
+
     <script>
-        function handleEncode() {
-            let str = document.getElementById("userInput").value;
-            try {
-                let encoded = btoa(unescape(encodeURIComponent(str)));
-                document.getElementById("resultArea").innerText = encoded;
-            } catch (e) { document.getElementById("resultArea").innerText = "❌ خطأ!"; }
+        // دقة تشفير بسيطة تعتمد على الإزاحة بمفتاح (XOR-like logic)
+        function process(isEncrypt) {
+            const msg = document.getElementById('message').value;
+            const key = document.getElementById('key').value;
+            if(!key) { alert("أدخل كلمة السر أولاً!"); return; }
+            
+            let output = "";
+            for (let i = 0; i < msg.length; i++) {
+                let charCode = msg.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                output += String.fromCharCode(charCode);
+            }
+            
+            if(isEncrypt) {
+                document.getElementById('result').value = btoa(unescape(encodeURIComponent(output)));
+            } else {
+                try {
+                    let decoded = decodeURIComponent(escape(atob(msg)));
+                    let decrypted = "";
+                    for (let i = 0; i < decoded.length; i++) {
+                        let charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                        decrypted += String.fromCharCode(charCode);
+                    }
+                    document.getElementById('result').value = decrypted;
+                } catch(e) { alert("خطأ في فك التشفير! تأكد من النص وكلمة السر."); }
+            }
         }
-        function handleDecode() {
-            let str = document.getElementById("userInput").value;
-            try {
-                let decoded = decodeURIComponent(escape(atob(str)));
-                document.getElementById("resultArea").innerText = decoded;
-                let speech = new SpeechSynthesisUtterance(decoded);
-                window.speechSynthesis.speak(speech);
-            } catch (e) { document.getElementById("resultArea").innerText = "❌ كود غير صالح!"; }
+
+        function sendWhatsApp() {
+            const encryptedText = document.getElementById('result').value;
+            if(!encryptedText) { alert("شفر الرسالة أولاً!"); return; }
+            const url = "https://wa.me/?text=" + encodeURIComponent("رسالة سرية من يحيى 🕵️‍♂️:\n" + encryptedText + "\n\nافتح الرابط لفك التشفير:\n" + window.location.href);
+            window.open(url, '_blank');
         }
     </script>
 </body>
 </html>
+
